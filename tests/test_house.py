@@ -14,7 +14,7 @@ NIGHT = datetime(2026, 12, 17, 23, 30)
 
 def make_config(**overrides):
     base = dict(
-        ha_url="http://ha",
+        ha_ws_url="ws://ha/api/websocket",
         ha_token="t",
         llm_url="http://llm",
         llm_key=None,

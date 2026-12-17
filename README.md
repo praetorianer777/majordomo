@@ -32,6 +32,19 @@ someone is listening.
 
 ## Running
 
+### As a Home Assistant app (add-on)
+
+Home Assistant calls add-ons "apps" since 2026.2. Add this repository under
+*Settings → Apps → Install app → ⋮ → Repositories*, install **majordomo** and
+configure it in the app's *Configuration* tab. It is not a Marketplace (HACS)
+item: the Marketplace only carries integrations, cards and themes. See [addon/DOCS.md](addon/DOCS.md).
+
+The add-on is built from the release tag `v<version>` of `addon/config.yaml`,
+so a release bumps the version in `addon/config.yaml` and `pyproject.toml`
+and pushes the matching tag.
+
+### As a container
+
 ```sh
 cp config.example.yaml config.yaml   # set entities, rooms, voice
 cp .env.example .env                 # MAJORDOMO_HA_TOKEN, MAJORDOMO_LLM_KEY

@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import logging
 import os
 import time
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import aiohttp
@@ -58,7 +60,7 @@ async def run_once(
     dry_run: bool,
 ) -> None:
     tz = ZoneInfo(cfg.timezone)
-    ha = HomeAssistant(session, cfg.ha_url, cfg.ha_token)
+    ha = HomeAssistant(session, cfg.ha_ws_url, cfg.ha_token)
     house = House(cfg)
     queue: asyncio.Queue[Utterance] = asyncio.Queue(maxsize=5)
     await ha.connect(cfg.watched_entities())
@@ -136,7 +138,7 @@ async def say(cfg: config_mod.Config, fact: str, room: str) -> None:
         )
         line = await butler.phrase(fact, "den Anwesenden")
         print(line)
-        ha = HomeAssistant(session, cfg.ha_url, cfg.ha_token)
+        ha = HomeAssistant(session, cfg.ha_ws_url, cfg.ha_token)
         await ha.connect(set())
         try:
             await ha.speak(
@@ -150,6 +152,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="majordomo")
     parser.add_argument(
         "--config", default=os.environ.get("MAJORDOMO_CONFIG", "config.yaml")
+    )
+    parser.add_argument(
+        "--addon-options",
+        metavar="PATH",
+        help="read Home Assistant add-on options (e.g. /data/options.json) "
+        "instead of --config",
     )
     parser.add_argument(
         "--dry-run",
@@ -166,11 +174,18 @@ def main() -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
-    cfg = config_mod.load(args.config)
+    if args.addon_options:
+        cfg = config_mod.load_addon(args.addon_options)
+        dry_run = args.dry_run or bool(
+            json.loads(Path(args.addon_options).read_text()).get("dry_run")
+        )
+    else:
+        cfg = config_mod.load(args.config)
+        dry_run = args.dry_run
     if args.say:
         asyncio.run(say(cfg, args.say, args.room or cfg.rooms[0].name))
     else:
-        asyncio.run(run(cfg, args.dry_run))
+        asyncio.run(run(cfg, dry_run))
 
 
 if __name__ == "__main__":
