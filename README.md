@@ -50,6 +50,11 @@ llama.cpp's server). For a Shelly Wall Display as speaker, the
 [ha-wall-display-plus](https://github.com/n-schilling/ha-wall-display-plus)
 integration provides a media player that accepts `tts.speak`.
 
+## Status
+
+See [docs/HANDOFF.md](docs/HANDOFF.md) for the current state, decisions and
+learnings, and the GitHub issues for open work.
+
 ## Development
 
 ```sh
