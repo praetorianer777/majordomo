@@ -93,7 +93,7 @@ def load_addon(path: str | Path, env: dict[str, str] | None = None) -> Config:
     lists and the TTS options as separate fields.
     """
     env = dict(os.environ if env is None else env)
-    opts = json.loads(Path(path).read_text())
+    opts = _drop_none(json.loads(Path(path).read_text()))
     token = env.get("SUPERVISOR_TOKEN")
     if not token:
         raise ValueError("SUPERVISOR_TOKEN is not set; is homeassistant_api enabled?")
@@ -115,6 +115,15 @@ def load_addon(path: str | Path, env: dict[str, str] | None = None) -> Config:
         ha_token=token,
         llm_key=(opts.get("llm") or {}).get("key") or None,
     )
+
+
+def _drop_none(value: Any) -> Any:
+    """Remove null values so an unset optional option falls back to its default."""
+    if isinstance(value, dict):
+        return {k: _drop_none(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_drop_none(v) for v in value]
+    return value
 
 
 def _build(raw: dict[str, Any], ha_ws_url: str, ha_token: str, llm_key: str | None) -> Config:

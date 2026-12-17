@@ -183,6 +183,8 @@ def main() -> None:
         cfg = config_mod.load(args.config)
         dry_run = args.dry_run
     if args.say:
+        if not cfg.rooms:
+            parser.error("--say needs at least one configured room")
         asyncio.run(say(cfg, args.say, args.room or cfg.rooms[0].name))
     else:
         asyncio.run(run(cfg, dry_run))

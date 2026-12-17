@@ -58,3 +58,17 @@ def test_addon_without_optional_tts_fields(tmp_path):
 def test_addon_requires_supervisor_token(tmp_path):
     with pytest.raises(ValueError, match="SUPERVISOR_TOKEN"):
         load_addon(write_options(tmp_path), env={})
+
+
+def test_addon_null_options_use_defaults(tmp_path):
+    path = write_options(
+        tmp_path,
+        llm={"url": "http://llm", "key": None, "timeout_s": None},
+        rooms=[{"name": "bathroom", "presence": "binary_sensor.bath", "media_player": "media_player.bath", "min_absence_s": None}],
+        battery={"soc": None, "full_at": None},
+    )
+    cfg = load_addon(path, env={"SUPERVISOR_TOKEN": "s"})
+    assert cfg.llm_timeout_s == 30
+    assert cfg.rooms[0].min_absence_s == 600
+    assert cfg.battery_soc is None
+    assert cfg.battery_full_at == 99.5
