@@ -57,9 +57,20 @@ Tested with Qwen3.5 9B (IQ4_XS) on llama.cpp, thinking disabled:
   `de_DE-thorsten_emotional-medium` with speaker `disgusted`.
 - Its prosody is flat. Rewriting the text into short sentences with pauses
   did **not** help noticeably.
-- Next candidate: **Chatterbox Multilingual** (German, has an emotion
-  exaggeration control). An evaluation on a desktop RX 9070 with ROCm PyTorch
-  was started; no samples have been judged yet.
+- **Chatterbox Multilingual** (German, has an emotion exaggeration control)
+  was rendered on a desktop RX 9070 with ROCm PyTorch. The measurements are
+  in issue #2: about **2× slower than real time** (6 s of audio takes about
+  12 s) and about **3.3 GiB peak VRAM**. Live greetings are therefore
+  impossible; it would only work with pre-rendering (#3), and it does not
+  fit on the 2070. Listening verdict: still pending.
+- Setup notes for Chatterbox:
+  - Use Python 3.11 with ROCm PyTorch from the `rocm6.4` index.
+  - Install `chatterbox-tts` with `--no-deps`, then its dependencies without
+    the torch pins.
+  - `setuptools<81` is needed, because the Perth watermarker imports
+    `pkg_resources`.
+  - Save audio with `soundfile`, because `torchaudio.save` requires
+    torchcodec.
 
 ## Hardware constraints for a better TTS
 
@@ -76,3 +87,16 @@ Tested with Qwen3.5 9B (IQ4_XS) on llama.cpp, thinking disabled:
 - **Pre-rendering** would make a slow TTS usable: keep a few greetings with
   current facts rendered ahead and refresh them in the background. Events can
   tolerate a delay anyway.
+
+## Next steps
+
+1. **Turn majordomo into a Home Assistant add-on** (#7), recommended
+   over a standalone container (not decided yet): no long-lived token, options in the HA
+   UI, included in HA backups.
+2. Deploy it and tune it with the household (#1).
+3. Decide on the TTS from the Chatterbox listening test (#2). Pre-render only
+   if Chatterbox wins (#3, #4).
+4. More variety (#6) and more rooms (#5) when presence sensors arrive.
+
+Pushing to `main` is blocked by a local hook: changes go through a branch and
+a pull request.
