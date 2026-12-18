@@ -1,0 +1,11 @@
+say:
+  fields:
+    fact:
+      required: true
+      example: "Der Trockner ist fertig."
+      selector:
+        text:
+    room:
+      example: "Bad"
+      selector:
+        text:

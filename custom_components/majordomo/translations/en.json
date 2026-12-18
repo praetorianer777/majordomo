@@ -1,0 +1,213 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Friedrich",
+        "description": "Friedrich phrases facts with an OpenAI-compatible LLM and speaks them through text to speech. Add rooms, appliances and persons on the integration page afterwards.",
+        "data": {
+          "llm_url": "LLM endpoint",
+          "llm_key": "API key",
+          "tts_entity": "Text-to-speech engine",
+          "tts_language": "Language",
+          "tts_voice": "Voice",
+          "tts_speaker": "Speaker"
+        },
+        "data_description": {
+          "llm_url": "Full chat completions URL, e.g. {example_url}",
+          "tts_voice": "Passed as TTS option, e.g. de_DE-thorsten_emotional-medium for Piper."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Friedrich is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "llm_url": "LLM endpoint",
+          "llm_key": "API key",
+          "tts_entity": "Text-to-speech engine",
+          "tts_language": "Language",
+          "tts_voice": "Voice",
+          "tts_speaker": "Speaker",
+          "llm_timeout_s": "LLM timeout",
+          "llm_temperature": "LLM temperature",
+          "quiet_start": "Quiet hours start",
+          "quiet_end": "Quiet hours end",
+          "event_ttl_s": "Event lifetime",
+          "min_gap_s": "Minimum gap per room",
+          "battery_soc": "House battery charge",
+          "battery_full_at": "Battery counts as full at",
+          "car_connected": "Car plugged in",
+          "fact_weather": "Weather",
+          "fact_pv_power": "Solar power",
+          "fact_home_power": "House power",
+          "fact_grid_price": "Grid price",
+          "fact_pc_power": "PC power"
+        },
+        "data_description": {
+          "event_ttl_s": "Seconds an event waits for someone to arrive before it is dropped.",
+          "min_gap_s": "Minimum seconds between two utterances in the same room.",
+          "fact_grid_price": "Price in EUR per kWh."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Add room",
+        "reconfigure": "Edit"
+      },
+      "entry_type": "Room",
+      "step": {
+        "user": {
+          "title": "Room",
+          "data": {
+            "name": "Name",
+            "presence": "Presence sensor",
+            "media_player": "Speaker",
+            "min_absence_s": "Minimum absence",
+            "greeting_cooldown_s": "Greeting cooldown",
+            "remark_chance": "Remark chance"
+          },
+          "data_description": {
+            "presence": "Only rooms with a presence sensor get speech, because only there someone is listening.",
+            "min_absence_s": "Presence counts as a new arrival only after the room was empty this long.",
+            "remark_chance": "Chance (0–1) of a remark on arrival when no event is waiting."
+          }
+        },
+        "reconfigure": {
+          "title": "Room",
+          "data": {
+            "name": "Name",
+            "presence": "Presence sensor",
+            "media_player": "Speaker",
+            "min_absence_s": "Minimum absence",
+            "greeting_cooldown_s": "Greeting cooldown",
+            "remark_chance": "Remark chance"
+          },
+          "data_description": {
+            "presence": "Only rooms with a presence sensor get speech, because only there someone is listening.",
+            "min_absence_s": "Presence counts as a new arrival only after the room was empty this long.",
+            "remark_chance": "Chance (0–1) of a remark on arrival when no event is waiting."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Saved."
+      }
+    },
+    "appliance": {
+      "initiate_flow": {
+        "user": "Add appliance",
+        "reconfigure": "Edit"
+      },
+      "entry_type": "Appliance",
+      "step": {
+        "user": {
+          "title": "Appliance",
+          "data": {
+            "name": "Name",
+            "power": "Power sensor",
+            "running_above_w": "Running above",
+            "running_for_s": "Running for at least",
+            "idle_below_w": "Idle below",
+            "idle_for_s": "Idle for"
+          },
+          "data_description": {
+            "name": "As Friedrich says it, e.g. 'Die Waschmaschine'."
+          }
+        },
+        "reconfigure": {
+          "title": "Appliance",
+          "data": {
+            "name": "Name",
+            "power": "Power sensor",
+            "running_above_w": "Running above",
+            "running_for_s": "Running for at least",
+            "idle_below_w": "Idle below",
+            "idle_for_s": "Idle for"
+          },
+          "data_description": {
+            "name": "As Friedrich says it, e.g. 'Die Waschmaschine'."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Saved."
+      }
+    },
+    "person": {
+      "initiate_flow": {
+        "user": "Add person",
+        "reconfigure": "Edit"
+      },
+      "entry_type": "Person",
+      "step": {
+        "user": {
+          "title": "Person",
+          "data": {
+            "person": "Person",
+            "address": "Form of address"
+          },
+          "data_description": {
+            "address": "How Friedrich addresses this person when they are the only one home, e.g. 'Herr Max'."
+          }
+        },
+        "reconfigure": {
+          "title": "Person",
+          "data": {
+            "person": "Person",
+            "address": "Form of address"
+          },
+          "data_description": {
+            "address": "How Friedrich addresses this person when they are the only one home, e.g. 'Herr Max'."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Saved."
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "speech": {
+        "name": "Speech"
+      }
+    },
+    "sensor": {
+      "last_line": {
+        "name": "Last said"
+      }
+    }
+  },
+  "services": {
+    "say": {
+      "name": "Say",
+      "description": "Friedrich phrases a fact in his own words and speaks it.",
+      "fields": {
+        "fact": {
+          "name": "Fact",
+          "description": "What he should say, e.g. 'Der Trockner ist fertig.'"
+        },
+        "room": {
+          "name": "Room",
+          "description": "Room name; defaults to the first room."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Friedrich is not set up."
+    },
+    "unknown_room": {
+      "message": "Unknown room: {room}"
+    }
+  }
+}

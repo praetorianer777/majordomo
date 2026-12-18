@@ -3,10 +3,10 @@ from datetime import datetime, time
 
 import pytest
 
-from majordomo.butler import FALLBACK, clean, is_faithful
-from majordomo.config import Appliance, Config, Room
-from majordomo.detectors import ApplianceDetector
-from majordomo.house import House, in_quiet_hours
+from custom_components.majordomo.butler import FALLBACK, clean, is_faithful
+from custom_components.majordomo.model import Appliance, Config, Room
+from custom_components.majordomo.detectors import ApplianceDetector
+from custom_components.majordomo.house import House, in_quiet_hours
 
 DAY = datetime(2026, 12, 17, 15, 0)
 NIGHT = datetime(2026, 12, 17, 23, 30)
@@ -14,8 +14,6 @@ NIGHT = datetime(2026, 12, 17, 23, 30)
 
 def make_config(**overrides):
     base = dict(
-        ha_ws_url="ws://ha/api/websocket",
-        ha_token="t",
         llm_url="http://llm",
         llm_key=None,
         llm_timeout_s=5,
@@ -23,7 +21,6 @@ def make_config(**overrides):
         tts_engine="tts.piper",
         tts_language="de_DE",
         tts_options={},
-        timezone="Europe/Berlin",
         quiet_start=time(22, 30),
         quiet_end=time(6, 30),
         persons={"person.a": "Herr A", "person.b": "Frau B"},

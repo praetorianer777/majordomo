@@ -8,7 +8,7 @@ from datetime import datetime, time
 from typing import Any
 
 from . import facts
-from .config import Config, Room
+from .model import Config, Room
 from .detectors import (
     ApplianceDetector,
     EdgeDetector,
