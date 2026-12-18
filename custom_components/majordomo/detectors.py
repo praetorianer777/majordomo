@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .config import Appliance, Room
+from .model import Appliance, Room
 
 
 @dataclass(frozen=True)

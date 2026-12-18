@@ -1,17 +1,19 @@
 # Status and handoff
 
-State as of 2026-12-17. Open work is tracked as GitHub issues; this page
+State as of 2026-12-18. Open work is tracked as GitHub issues; this page
 explains how things got the way they are.
 
 ## Where it stands
 
-- The service works end to end: a `majordomo --say` test went from the LLM
-  through `tts.speak` to the bathroom display speaker and was heard.
-- A 45-second `--dry-run` against the real Home Assistant connected and found
-  every configured entity.
-- It is **not deployed yet**. The plan is its own container (`compose.yaml`)
-  with a dedicated Home Assistant token in `.env`.
-- 14 unit tests cover the decision logic (`tests/test_house.py`).
+- majordomo is a **Home Assistant integration** (`custom_components/majordomo`),
+  set up through the UI with entity pickers: rooms, appliances and persons are
+  subentries, everything else is in the options. It replaced a short-lived
+  add-on (v0.1.0), because add-on options cannot offer entity suggestions.
+- Before that, the standalone service worked end to end against the real
+  Home Assistant: a spoken test reached the bathroom display and was heard,
+  and a dry run found every configured entity.
+- The integration is **not installed yet**. Tests run against Home Assistant
+  2026.10 (`pytest-homeassistant-custom-component`), and hassfest passes.
 
 ## Decisions
 
@@ -24,8 +26,10 @@ explains how things got the way they are.
   events (washer or dryer done, house battery full, car plugged in). Events
   wait for the next arrival when nobody is in a room. Quiet hours are
   22:30–06:30.
-- **Safety:** the Home Assistant client can only call `tts.speak`. Home
-  Assistant exposes switches that this service must never toggle.
+- **Safety:** `tts.speak` is the only service the integration calls. Home
+  Assistant exposes switches it must never toggle. Running inside Home
+  Assistant it technically could, so there is no hard allowlist any more;
+  the add-on's Supervisor token had the same reach.
 
 ## What we learned about the 9B model
 
@@ -90,10 +94,8 @@ Tested with Qwen3.5 9B (IQ4_XS) on llama.cpp, thinking disabled:
 
 ## Next steps
 
-1. **Turn majordomo into a Home Assistant add-on** (#7), recommended
-   over a standalone container (not decided yet): no long-lived token, options in the HA
-   UI, included in HA backups.
-2. Deploy it and tune it with the household (#1).
+1. **Install the integration** through the Marketplace and set it up.
+2. Tune it with the household (#1).
 3. Decide on the TTS from the Chatterbox listening test (#2). Pre-render only
    if Chatterbox wins (#3, #4).
 4. More variety (#6) and more rooms (#5) when presence sensors arrive.

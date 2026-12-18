@@ -1,0 +1,213 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Friedrich",
+        "description": "Friedrich formuliert Fakten mit einem OpenAI-kompatiblen LLM und spricht sie per Sprachausgabe. Räume, Geräte und Personen fügst du danach auf der Seite der Integration hinzu.",
+        "data": {
+          "llm_url": "LLM-Endpunkt",
+          "llm_key": "API-Schlüssel",
+          "tts_entity": "Sprachausgabe-Engine",
+          "tts_language": "Sprache",
+          "tts_voice": "Stimme",
+          "tts_speaker": "Sprecher"
+        },
+        "data_description": {
+          "llm_url": "Vollständige Chat-Completions-URL, z. B. {example_url}",
+          "tts_voice": "Wird als TTS-Option übergeben, z. B. de_DE-thorsten_emotional-medium für Piper."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Friedrich ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "llm_url": "LLM-Endpunkt",
+          "llm_key": "API-Schlüssel",
+          "tts_entity": "Sprachausgabe-Engine",
+          "tts_language": "Sprache",
+          "tts_voice": "Stimme",
+          "tts_speaker": "Sprecher",
+          "llm_timeout_s": "LLM-Timeout",
+          "llm_temperature": "LLM-Temperatur",
+          "quiet_start": "Ruhezeit Beginn",
+          "quiet_end": "Ruhezeit Ende",
+          "event_ttl_s": "Gültigkeit von Ereignissen",
+          "min_gap_s": "Mindestabstand pro Raum",
+          "battery_soc": "Ladestand Hausbatterie",
+          "battery_full_at": "Batterie gilt als voll ab",
+          "car_connected": "Auto eingesteckt",
+          "fact_weather": "Wetter",
+          "fact_pv_power": "PV-Leistung",
+          "fact_home_power": "Hausverbrauch",
+          "fact_grid_price": "Strompreis",
+          "fact_pc_power": "PC-Leistung"
+        },
+        "data_description": {
+          "event_ttl_s": "Sekunden, die ein Ereignis auf eine Ankunft wartet, bevor es verfällt.",
+          "min_gap_s": "Mindestens so viele Sekunden zwischen zwei Äußerungen im selben Raum.",
+          "fact_grid_price": "Preis in EUR pro kWh."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Raum hinzufügen",
+        "reconfigure": "Bearbeiten"
+      },
+      "entry_type": "Raum",
+      "step": {
+        "user": {
+          "title": "Raum",
+          "data": {
+            "name": "Name",
+            "presence": "Präsenzsensor",
+            "media_player": "Lautsprecher",
+            "min_absence_s": "Mindest-Abwesenheit",
+            "greeting_cooldown_s": "Pause zwischen Begrüßungen",
+            "remark_chance": "Bemerkungswahrscheinlichkeit"
+          },
+          "data_description": {
+            "presence": "Gesprochen wird nur in Räumen mit Präsenzsensor, weil nur dort jemand zuhört.",
+            "min_absence_s": "Anwesenheit zählt erst als neue Ankunft, wenn der Raum so lange leer war.",
+            "remark_chance": "Wahrscheinlichkeit (0–1) einer Bemerkung bei Ankunft, wenn kein Ereignis wartet."
+          }
+        },
+        "reconfigure": {
+          "title": "Raum",
+          "data": {
+            "name": "Name",
+            "presence": "Präsenzsensor",
+            "media_player": "Lautsprecher",
+            "min_absence_s": "Mindest-Abwesenheit",
+            "greeting_cooldown_s": "Pause zwischen Begrüßungen",
+            "remark_chance": "Bemerkungswahrscheinlichkeit"
+          },
+          "data_description": {
+            "presence": "Gesprochen wird nur in Räumen mit Präsenzsensor, weil nur dort jemand zuhört.",
+            "min_absence_s": "Anwesenheit zählt erst als neue Ankunft, wenn der Raum so lange leer war.",
+            "remark_chance": "Wahrscheinlichkeit (0–1) einer Bemerkung bei Ankunft, wenn kein Ereignis wartet."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Gespeichert."
+      }
+    },
+    "appliance": {
+      "initiate_flow": {
+        "user": "Gerät hinzufügen",
+        "reconfigure": "Bearbeiten"
+      },
+      "entry_type": "Gerät",
+      "step": {
+        "user": {
+          "title": "Gerät",
+          "data": {
+            "name": "Name",
+            "power": "Leistungssensor",
+            "running_above_w": "Läuft ab",
+            "running_for_s": "Läuft mindestens",
+            "idle_below_w": "Aus unter",
+            "idle_for_s": "Aus seit"
+          },
+          "data_description": {
+            "name": "So wie Friedrich es sagt, z. B. „Die Waschmaschine“."
+          }
+        },
+        "reconfigure": {
+          "title": "Gerät",
+          "data": {
+            "name": "Name",
+            "power": "Leistungssensor",
+            "running_above_w": "Läuft ab",
+            "running_for_s": "Läuft mindestens",
+            "idle_below_w": "Aus unter",
+            "idle_for_s": "Aus seit"
+          },
+          "data_description": {
+            "name": "So wie Friedrich es sagt, z. B. „Die Waschmaschine“."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Gespeichert."
+      }
+    },
+    "person": {
+      "initiate_flow": {
+        "user": "Person hinzufügen",
+        "reconfigure": "Bearbeiten"
+      },
+      "entry_type": "Person",
+      "step": {
+        "user": {
+          "title": "Person",
+          "data": {
+            "person": "Person",
+            "address": "Anrede"
+          },
+          "data_description": {
+            "address": "So spricht Friedrich die Person an, wenn sie allein zu Hause ist, z. B. „Herr Max“."
+          }
+        },
+        "reconfigure": {
+          "title": "Person",
+          "data": {
+            "person": "Person",
+            "address": "Anrede"
+          },
+          "data_description": {
+            "address": "So spricht Friedrich die Person an, wenn sie allein zu Hause ist, z. B. „Herr Max“."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Gespeichert."
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "speech": {
+        "name": "Sprachausgabe"
+      }
+    },
+    "sensor": {
+      "last_line": {
+        "name": "Zuletzt gesagt"
+      }
+    }
+  },
+  "services": {
+    "say": {
+      "name": "Sagen",
+      "description": "Friedrich formuliert einen Fakt in eigenen Worten und spricht ihn.",
+      "fields": {
+        "fact": {
+          "name": "Fakt",
+          "description": "Was er sagen soll, z. B. „Der Trockner ist fertig.“"
+        },
+        "room": {
+          "name": "Raum",
+          "description": "Name des Raums; ohne Angabe der erste Raum."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Friedrich ist nicht eingerichtet."
+    },
+    "unknown_room": {
+      "message": "Unbekannter Raum: {room}"
+    }
+  }
+}
