@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass, field
 from datetime import time
@@ -31,7 +32,7 @@ class Appliance:
 
 @dataclass(frozen=True)
 class Config:
-    ha_url: str
+    ha_ws_url: str
     ha_token: str
     llm_url: str
     llm_key: str | None
@@ -73,22 +74,69 @@ def _parse_time(value: str | None) -> time | None:
 def load(path: str | Path, env: dict[str, str] | None = None) -> Config:
     env = dict(os.environ if env is None else env)
     raw = yaml.safe_load(Path(path).read_text()) or {}
-    ha = raw.get("home_assistant", {})
+    token = env.get("MAJORDOMO_HA_TOKEN")
+    if not token:
+        raise ValueError("MAJORDOMO_HA_TOKEN is not set")
+    url = raw.get("home_assistant", {})["url"].rstrip("/")
+    return _build(
+        raw,
+        ha_ws_url=url.replace("http", "ws", 1) + "/api/websocket",
+        ha_token=token,
+        llm_key=env.get("MAJORDOMO_LLM_KEY") or None,
+    )
+
+
+def load_addon(path: str | Path, env: dict[str, str] | None = None) -> Config:
+    """Load the options a Home Assistant add-on gets in /data/options.json.
+
+    The add-on schema has no free-form maps, so persons and rooms arrive as
+    lists and the TTS options as separate fields.
+    """
+    env = dict(os.environ if env is None else env)
+    opts = _drop_none(json.loads(Path(path).read_text()))
+    token = env.get("SUPERVISOR_TOKEN")
+    if not token:
+        raise ValueError("SUPERVISOR_TOKEN is not set; is homeassistant_api enabled?")
+    tts = dict(opts.get("tts") or {})
+    tts_options = {k: tts.pop(k) for k in ("voice", "speaker") if tts.get(k)}
+    raw = {
+        **opts,
+        "tts": {**tts, "options": tts_options},
+        "timezone": opts.get("timezone") or env.get("TZ") or "Europe/Berlin",
+        "persons": {p["entity"]: p["name"] for p in opts.get("persons") or []},
+        "rooms": {
+            r["name"]: {k: v for k, v in r.items() if k != "name"}
+            for r in opts.get("rooms") or []
+        },
+    }
+    return _build(
+        raw,
+        ha_ws_url="ws://supervisor/core/websocket",
+        ha_token=token,
+        llm_key=(opts.get("llm") or {}).get("key") or None,
+    )
+
+
+def _drop_none(value: Any) -> Any:
+    """Remove null values so an unset optional option falls back to its default."""
+    if isinstance(value, dict):
+        return {k: _drop_none(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_drop_none(v) for v in value]
+    return value
+
+
+def _build(raw: dict[str, Any], ha_ws_url: str, ha_token: str, llm_key: str | None) -> Config:
     llm = raw.get("llm", {})
     tts = raw.get("tts", {})
     quiet = raw.get("quiet_hours") or {}
     battery = raw.get("battery") or {}
     car = raw.get("car") or {}
-
-    token = env.get("MAJORDOMO_HA_TOKEN")
-    if not token:
-        raise ValueError("MAJORDOMO_HA_TOKEN is not set")
-
     return Config(
-        ha_url=ha["url"].rstrip("/"),
-        ha_token=token,
+        ha_ws_url=ha_ws_url,
+        ha_token=ha_token,
         llm_url=llm["url"],
-        llm_key=env.get("MAJORDOMO_LLM_KEY") or None,
+        llm_key=llm_key,
         llm_timeout_s=float(llm.get("timeout_s", 30)),
         llm_temperature=float(llm.get("temperature", 0.7)),
         tts_engine=tts.get("engine", "tts.piper"),
@@ -108,5 +156,5 @@ def load(path: str | Path, env: dict[str, str] | None = None) -> Config:
         battery_full_at=float(battery.get("full_at", 99.5)),
         car_connected=car.get("connected"),
         car_range=car.get("range"),
-        facts=dict(raw.get("facts") or {}),
+        facts={k: v for k, v in (raw.get("facts") or {}).items() if v},
     )

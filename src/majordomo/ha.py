@@ -21,9 +21,9 @@ class ServiceNotAllowed(PermissionError):
 
 
 class HomeAssistant:
-    def __init__(self, session: aiohttp.ClientSession, url: str, token: str):
+    def __init__(self, session: aiohttp.ClientSession, ws_url: str, token: str):
         self.session = session
-        self.ws_url = url.replace("http", "ws", 1) + "/api/websocket"
+        self.ws_url = ws_url
         self.token = token
         self.changes: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
         self._ids = itertools.count(1)
